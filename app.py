@@ -90,7 +90,7 @@ st.markdown("""
             line-height: 1.1;
             font-variant-numeric: tabular-nums;
         }
-        
+
         /* Luxury Range Badges */
         .range-badge {
             display: inline-block;
@@ -107,7 +107,7 @@ st.markdown("""
         /* Metric KPI Row Layout */
         .kpi-row {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
             gap: 1rem;
             margin-top: 1.5rem;
         }
@@ -187,7 +187,7 @@ CITY_PRESETS = {
 # Sidebar Inputs (Soft Warm Slate panel)
 with st.sidebar:
     st.markdown("### 🗺️ Geographical Context")
-    
+
     # Presets selectbox
     selected_preset = st.selectbox(
         "Location Preset / City",
@@ -195,28 +195,28 @@ with st.sidebar:
         index=0,
         help="Selecting a city preset automatically fills matching coordinates."
     )
-    
+
     preset_coords = CITY_PRESETS[selected_preset]
-    
+
     # Lat & Lon inputs with 4 decimal places
     lat = st.number_input(
-        "Latitude", 
-        min_value=32.0, max_value=42.0, 
-        value=preset_coords["lat"], 
-        step=0.0001, 
+        "Latitude",
+        min_value=32.0, max_value=42.0,
+        value=preset_coords["lat"],
+        step=0.0001,
         format="%.4f"
     )
     lon = st.number_input(
-        "Longitude", 
-        min_value=-124.5, max_value=-114.0, 
-        value=preset_coords["lon"], 
-        step=0.0001, 
+        "Longitude",
+        min_value=-124.5, max_value=-114.0,
+        value=preset_coords["lon"],
+        step=0.0001,
         format="%.4f"
     )
-    
+
     st.markdown("--- ")
     st.markdown("### 🛠️ Property Specifications")
-    
+
     med_inc = st.number_input(
         "Median Household Income ($10k blocks)",
         min_value=0.5, max_value=15.0, value=3.87,
@@ -267,7 +267,7 @@ if model is not None:
 
     with col1:
         st.markdown("### 🏷️ Estimated Value Assessment")
-        
+
         # Prepare feature vector for model prediction
         features = np.array([[lon, lat, house_age, rooms, bedrooms, pop, households, med_inc]])
         predicted_value = model.predict(features)[0]
@@ -282,51 +282,52 @@ if model is not None:
         income_comparison = "Above Benchmark" if (med_inc * 10) > 38.0 else "Below Benchmark"
         age_tier = "Established Area" if house_age > 25 else "Modern Area"
 
-        # Hero Valuation Display Block
-        st.markdown(f"""
-            <div class='premium-card accent-emerald'>
-                <div class='valuation-label'>Estimated Market Value</div>
-                <div class='valuation-price'>${predicted_value:,.2f}</div>
-                <div class='range-badge'>Confidence Interval (±8%): ${lower_bound:,.2f} &ndash; ${upper_bound:,.2f}</div>
-                
-                <div class='kpi-row'>
-                    <div class='kpi-box'>
-                        <div class='kpi-box-val'>${med_inc*10:,.1f}k</div>
-                        <div class='kpi-box-lbl'>{income_comparison}</div>
-                    </div>
-                    <div class='kpi-box'>
-                        <div class='kpi-box-val'>{house_age:.0f} Yrs</div>
-                        <div class='kpi-box-lbl'>{age_tier}</div>
-                    </div>
-                    <div class='kpi-box'>
-                        <div class='kpi-box-val'>{avg_rooms_per_hh:.1f}</div>
-                        <div class='kpi-box-lbl'>Rooms / Unit</div>
-                    </div>
-                    <div class='kpi-box'>
-                        <div class='kpi-box-val'>${price_per_room:,.1f}</div>
-                        <div class='kpi-box-lbl'>Price per Room</div>
-                    </div>
+        # Render raw evaluation metrics card as real parsed HTML layout
+        html_card = f"""
+        <div class='premium-card accent-emerald'>
+            <div class='valuation-label'>Estimated Market Value</div>
+            <div class='valuation-price'>${predicted_value:,.2f}</div>
+            <div class='range-badge'>Confidence Interval (±8%): ${lower_bound:,.2f} &ndash; ${upper_bound:,.2f}</div>
+
+            <div class='kpi-row'>
+                <div class='kpi-box'>
+                    <div class='kpi-box-val'>${med_inc*10:,.1f}k</div>
+                    <div class='kpi-box-lbl'>{income_comparison}</div>
+                </div>
+                <div class='kpi-box'>
+                    <div class='kpi-box-val'>{house_age:.0f} Yrs</div>
+                    <div class='kpi-box-lbl'>{age_tier}</div>
+                </div>
+                <div class='kpi-box'>
+                    <div class='kpi-box-val'>{avg_rooms_per_hh:.1f}</div>
+                    <div class='kpi-box-lbl'>Rooms / Unit</div>
+                </div>
+                <div class='kpi-box'>
+                    <div class='kpi-box-val'>${price_per_room:,.1f}</div>
+                    <div class='kpi-box-lbl'>Price per Room</div>
                 </div>
             </div>
-        """, unsafe_allow_html=True)
+        </div>
+        """
+        st.markdown(html_card, unsafe_allow_html=True)
 
     with col2:
         st.markdown("### 🗺️ Neighborhood Context")
-        
+
         # Create interactive PyDeck plot highlighting the coordinate
         map_df = pd.DataFrame({
             'lat': [lat],
             'lon': [lon],
             'value_str': [f"Valuation: ${predicted_value:,.2f}"]
         })
-        
+
         view_state = pdk.ViewState(
             latitude=lat,
             longitude=lon,
             zoom=13,
             pitch=0
         )
-        
+
         # Highlight properties map pin layer
         layer = pdk.Layer(
             'ScatterplotLayer',
@@ -341,7 +342,7 @@ if model is not None:
             line_width_min_pixels=3,
             get_line_color='[6, 78, 59]'  # Emerald Forest Border
         )
-        
+
         tooltip_config = {
             "html": "<b>Location Evaluation</b><br>{value_str}",
             "style": {"backgroundColor": "#064E3B", "color": "white", "borderRadius": "8px"}
@@ -357,7 +358,7 @@ if model is not None:
 # Editorial footer
 st.markdown("""
     <div class='footer-text'>
-        California Home Valuation Engine &copy; 2025 | Developed by 
+        California Home Valuation Engine &copy; 2025 | Developed by
         <a href='https://abdulmalik-ade.github.io/' target='_blank'>Abdulmalik Tajudeen</a> | 
         <a href='https://www.linkedin.com/in/abdulmalik-tajudeen-86602b38b/' target='_blank'>LinkedIn</a> | 
         <a href='https://github.com/abdulmalik-ade/' target='_blank'>GitHub</a>
