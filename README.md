@@ -27,11 +27,3 @@ Users and real estate agents can enter property attributes in the sidebar, view 
 * **Validation RMSE**: `$49,414.55`
 
 ---
-
-## 💻 Local Installation & Setup
-
-### 1. Clone or Download the Repository
-Clone the repository and make sure `app.py` and `california_housing_rf.joblib` are in the project directory:
-```bash
-git clone [https://github.com/abdulmalik-ade/California-Home-Valuation-Engine.git](https://github.com/abdulmalik-ade/California-Home-Valuation-Engine.git)
-cd California-Home-Valuation-Engine
