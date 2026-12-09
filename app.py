@@ -14,7 +14,6 @@ st.set_page_config(
 # Advanced custom styling for a sleek, corporate-grade dashboard
 st.markdown("""
     <style>
-        /* Base imports & variables */
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap');
 
         html, body, [class*="css"] {
@@ -105,7 +104,7 @@ def load_model():
     try:
         return joblib.load('california_housing_rf.joblib')
     except Exception as e:
-        st.error(f"Failed to load model file. Please ensure 'california_housing_rf.joblib' is in the same directory. Error: {e}")
+        st.error(f"Model loading issue: {e}")
         return None
 
 model = load_model()
@@ -118,13 +117,13 @@ st.markdown("""
     </div>
 """, unsafe_allow_html=True)
 
-# Sidebar for user inputs (keeps main panel clean and spacious)
+# Sidebar for clean, user-focused parameter inputs
 with st.sidebar:
     st.markdown("### 🛠️ Property Specifications")
     st.write("Adjust sliders to change property details:")
 
     med_inc = st.slider(
-        "Median Income (in $10k blocks)", 
+        "Median Income (in $10k blocks)",
         min_value=0.5, max_value=15.0, value=3.8, step=0.1,
         help="Median income of households in the block group"
     )
@@ -139,56 +138,37 @@ with st.sidebar:
     lat = st.number_input("Latitude", min_value=32.0, max_value=42.0, value=34.05, step=0.01)
     lon = st.number_input("Longitude", min_value=-124.5, max_value=-114.0, value=-118.24, step=0.01)
 
-# Main Dashboard
+# Main Dashboard Panel
 if model is not None:
-    col1, col2 = st.columns([1.5, 1])
+    # Large clean container for the output
+    st.markdown("### 📊 Valuation Analysis")
 
-    with col1:
-        st.markdown("### 📊 Valuation Analysis")
+    # Prepare feature vector for model prediction
+    features = np.array([[lon, lat, house_age, rooms, bedrooms, pop, households, med_inc]])
+    predicted_value = model.predict(features)[0]
 
-        # Prepare feature vector for model prediction
-        features = np.array([[lon, lat, house_age, rooms, bedrooms, pop, households, med_inc]])
-        predicted_value = model.predict(features)[0]
-
-        # Beautiful KPI Output Container
-        st.markdown(f"""
-            <div class='valuation-card'>
-                <div class='valuation-label'>Estimated Market Value</div>
-                <div class='valuation-price'>${predicted_value:,.2f}</div>
-                <div class='spec-grid'>
-                    <div class='spec-item'>
-                        <div class='spec-val'>${med_inc*10:,.1f}k</div>
-                        <div class='spec-lbl'>Avg Income</div>
-                    </div>
-                    <div class='spec-item'>
-                        <div class='spec-val'>{house_age} Yrs</div>
-                        <div class='spec-lbl'>Home Age</div>
-                    </div>
-                    <div class='spec-item'>
-                        <div class='spec-val'>{rooms}</div>
-                        <div class='spec-lbl'>Total Rooms</div>
-                    </div>
+    # Beautiful Client-Facing KPI Output Card
+    st.markdown(f"""
+        <div class='valuation-card'>
+            <div class='valuation-label'>Estimated Market Value</div>
+            <div class='valuation-price'>${predicted_value:,.2f}</div>
+            <div class='spec-grid'>
+                <div class='spec-item'>
+                    <div class='spec-val'>${med_inc*10:,.1f}k</div>
+                    <div class='spec-lbl'>Avg Income</div>
+                </div>
+                <div class='spec-item'>
+                    <div class='spec-val'>{house_age} Yrs</div>
+                    <div class='spec-lbl'>Home Age</div>
+                </div>
+                <div class='spec-item'>
+                    <div class='spec-val'>{rooms}</div>
+                    <div class='spec-lbl'>Total Rooms</div>
                 </div>
             </div>
-        """, unsafe_allow_html=True)
+        </div>
+    """, unsafe_allow_html=True)
 
-        st.markdown("### 🗺️ Geographical Location Map")
-        map_data = pd.DataFrame({'lat': [lat], 'lon': [lon]})
-        st.map(map_data, zoom=11)
-
-    with col2:
-        st.markdown("### ℹ️ Engine Information")
-        st.success("**Active Model:** Random Forest Regressor")
-        st.info("💡 **Pro Tip:** Increase the *Median Income* slider in the sidebar to see how local economic demographics dramatically influence housing prices.")
-
-        # Performance stats container
-        st.markdown("""
-            <div style='background-color:#ffffff; padding:1.25rem; border-radius:12px; border:1px solid #e2e8f0; margin-top:1rem;'>
-                <h4 style='margin-top:0; color:#1e3a8a;'>📉 Model Metrics</h4>
-                <ul style='margin-bottom:0; padding-left:1.2rem; color:#475569;'>
-                    <li><strong>R² Score:</strong> 82.28%</li>
-                    <li><strong>Validation RMSE:</strong> $49,414.55</li>
-                    <li><strong>Database Size:</strong> 17,000 properties</li>
-                </ul>
-            </div>
-        """, unsafe_allow_html=True)
+    st.markdown("### 🗺️ Geographical Location Map")
+    map_data = pd.DataFrame({'lat': [lat], 'lon': [lon]})
+    st.map(map_data, zoom=11)
