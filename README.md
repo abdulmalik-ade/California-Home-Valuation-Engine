@@ -1,3 +1,106 @@
+abdulmalik-ade
+California-Home-Valuation-Engine
+Repository navigation
+Code
+Issues
+Pull requests
+Agents
+Actions
+Projects
+Wiki
+Security and quality
+Insights
+Settings
+Files
+Go to file
+t
+T
+California Home page.png
+California Housing.ipynb
+README.md
+app.py
+map.png
+California-Home-Valuation-Engine
+/
+README.md
+in
+main
+
+Edit
+
+Preview
+Indent mode
+
+Spaces
+Indent size
+
+2
+Line wrap mode
+
+Soft wrap
+Editing README.md file contents
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56
+57
+58
+59
+60
+61
+62
 # 🏠 California Home Valuation Engine
 
 An interactive, premium-grade real estate valuation platform built using Streamlit and Scikit-Learn. This application leverages a trained Random Forest Regressor model to estimate property values across California block groups based on various geographic and socio-demographic features.
@@ -60,4 +163,7 @@ Feel free to reach out for collaborations, questions, or feedback!
 
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-0077B5?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/abdulmalik-tajudeen-86602b38b/)  
 [![Email](https://img.shields.io/badge/Email-D14836?style=for-the-badge&logo=gmail&logoColor=white)](mailto:abdulmaliktajudeen5@gmail.com)  
-[![Portfolio](https://img.shields.io/badge/Portfolio-000000?style=for-the-badge&logo=About.me&logoColor=white)](https://abdulmalik-ade.github.io)
+Use Control + Shift + m to toggle the tab key moving focus. Alternatively, use esc then tab to move to the next interactive element on the page.
+No file chosen
+Attach files by dragging & dropping, selecting or pasting them.
+Search repositories, filter text box and list of items, Focused item: California-Home-Valuation-Engine, not selected, 1 of 1
