@@ -1,17 +1,19 @@
-import streamlit as st
+import folium
 import joblib
 import numpy as np
 import pandas as pd
-import pydeck as pdk
+import streamlit as st
+from streamlit_folium import st_folium
 
 st.set_page_config(
     page_title="California Home Valuation Engine",
     page_icon="🏠",
     layout="wide",
-    initial_sidebar_state="expanded"
+    initial_sidebar_state="expanded",
 )
 
-st.markdown("""
+st.markdown(
+    """
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
@@ -29,7 +31,7 @@ html, body, [class*="css"] {
     border-bottom: 4px solid #D97706;
 }
 .hero-banner h1 {
-    font-size: 2.4rem !important;
+    font-size: 2.35rem !important;
     font-weight: 800 !important;
     margin: 0 0 0.4rem 0 !important;
     color: #FFFFFF !important;
@@ -124,7 +126,10 @@ html, body, [class*="css"] {
     font-weight: 600;
 }
 </style>
-""".strip(), unsafe_allow_html=True)
+""".strip(),
+    unsafe_allow_html=True,
+)
+
 
 @st.cache_resource
 def load_model():
@@ -135,14 +140,18 @@ def load_model():
             continue
     return None
 
+
 model = load_model()
 
-st.markdown("""
+st.markdown(
+    """
 <div class="hero-banner">
 <h1>🏠 California Home Valuation Engine</h1>
 <p>Instant Residential Value Estimates &amp; Interactive Location Context</p>
 </div>
-""".strip(), unsafe_allow_html=True)
+""".strip(),
+    unsafe_allow_html=True,
+)
 
 CITY_PRESETS = {
     "Custom Coordinates": (34.0522, -118.2437),
@@ -157,13 +166,13 @@ if "lat" not in st.session_state:
     st.session_state.lat = 34.0522
 if "lon" not in st.session_state:
     st.session_state.lon = -118.2437
-if "last_preset" not in st.session_state:
-    st.session_state.last_preset = "Custom Coordinates"
+
 
 def apply_city_preset():
     chosen = st.session_state.city_preset
     if chosen != "Custom Coordinates":
         st.session_state.lat, st.session_state.lon = CITY_PRESETS[chosen]
+
 
 with st.sidebar:
     st.markdown("### 🗺️ Location")
@@ -171,22 +180,75 @@ with st.sidebar:
         "City Preset",
         options=list(CITY_PRESETS.keys()),
         key="city_preset",
-        on_change=apply_city_preset
+        on_change=apply_city_preset,
     )
-    lat = st.number_input("Latitude", min_value=32.0, max_value=42.0, step=0.0001, format="%.4f", key="lat")
-    lon = st.number_input("Longitude", min_value=-124.5, max_value=-114.0, step=0.0001, format="%.4f", key="lon")
+    lat = st.number_input(
+        "Latitude",
+        min_value=32.0,
+        max_value=42.0,
+        step=0.0001,
+        format="%.4f",
+        key="lat",
+    )
+    lon = st.number_input(
+        "Longitude",
+        min_value=-124.5,
+        max_value=-114.0,
+        step=0.0001,
+        format="%.4f",
+        key="lon",
+    )
 
     st.markdown("---")
     st.markdown("### 🏡 Property & Block Details")
-    med_inc = st.number_input("Median Household Income ($10k blocks)", min_value=0.5, max_value=15.0, value=3.87, step=0.1)
-    house_age = st.number_input("Property Median Age (Years)", min_value=1.0, max_value=100.0, value=28.0, step=1.0)
-    rooms = st.number_input("Total Rooms in Block", min_value=10.0, max_value=50000.0, value=2500.0, step=50.0)
-    bedrooms = st.number_input("Total Bedrooms in Block", min_value=5.0, max_value=15000.0, value=500.0, step=10.0)
-    pop = st.number_input("Block Population", min_value=10.0, max_value=50000.0, value=1400.0, step=50.0)
-    households = st.number_input("Household Units in Block", min_value=5.0, max_value=20000.0, value=500.0, step=10.0)
+    med_inc = st.number_input(
+        "Median Household Income ($10k blocks)",
+        min_value=0.5,
+        max_value=15.0,
+        value=3.87,
+        step=0.1,
+    )
+    house_age = st.number_input(
+        "Property Median Age (Years)",
+        min_value=1.0,
+        max_value=100.0,
+        value=28.0,
+        step=1.0,
+    )
+    rooms = st.number_input(
+        "Total Rooms in Block",
+        min_value=10.0,
+        max_value=50000.0,
+        value=2500.0,
+        step=50.0,
+    )
+    bedrooms = st.number_input(
+        "Total Bedrooms in Block",
+        min_value=5.0,
+        max_value=15000.0,
+        value=500.0,
+        step=10.0,
+    )
+    pop = st.number_input(
+        "Block Population",
+        min_value=10.0,
+        max_value=50000.0,
+        value=1400.0,
+        step=50.0,
+    )
+    households = st.number_input(
+        "Household Units in Block",
+        min_value=5.0,
+        max_value=20000.0,
+        value=500.0,
+        step=10.0,
+    )
 
 if model is None:
-    st.warning("Model file (`california_housing_rf_compressed.joblib` or `california_housing_rf.joblib`) was not found in the app directory.")
+    st.warning(
+        "Model file (`california_housing_rf_compressed.joblib` or `california_housing_rf.joblib`) "
+        "was not found in the app directory."
+    )
 else:
     col1, col2 = st.columns([1.35, 1.25])
 
@@ -230,41 +292,28 @@ else:
 
     with col2:
         st.markdown("### 📍 Neighborhood Map")
-        map_df = pd.DataFrame({
-            "lat": [lat],
-            "lon": [lon],
-            "value_str": [f"Estimated Value: ${predicted_value:,.2f}"]
-        })
-        layer = pdk.Layer(
-            "ScatterplotLayer",
-            data=map_df,
-            get_position="[lon, lat]",
-            get_color="[217, 119, 6]",
-            get_radius=180,
-            pickable=True,
-            opacity=0.95,
-            stroked=True,
-            filled=True,
-            line_width_min_pixels=3,
-            get_line_color="[6, 78, 59]"
-        )
-        view_state = pdk.ViewState(latitude=lat, longitude=lon, zoom=13, pitch=0)
-        tooltip_config = {
-            "html": "<b>Selected Location</b><br>{value_str}",
-            "style": {"backgroundColor": "#064E3B", "color": "#FFFFFF", "borderRadius": "8px"}
-        }
-        st.pydeck_chart(pdk.Deck(
-            layers=[layer],
-            initial_view_state=view_state,
-            map_style="mapbox://styles/mapbox/light-v11",
-            tooltip=tooltip_config
-        ))
+        m = folium.Map(location=[lat, lon], zoom_start=13, tiles="CartoDB positron")
+        folium.CircleMarker(
+            location=[lat, lon],
+            radius=10,
+            color="#064E3B",
+            weight=3,
+            fill=True,
+            fill_color="#D97706",
+            fill_opacity=0.95,
+            popup=f"Estimated Value: ${predicted_value:,.2f} ({lat:.4f}, {lon:.4f})",
+            tooltip=f"Estimated Value: ${predicted_value:,.2f}",
+        ).add_to(m)
+        st_folium(m, width="100%", height=420, returned_objects=[])
 
-st.markdown("""
+st.markdown(
+    """
 <div class="footer-text">
 California Home Valuation Engine &copy; 2026 |
 <a href="https://abdulmalik-ade.github.io/" target="_blank">Portfolio</a> |
 <a href="https://www.linkedin.com/in/abdulmalik-tajudeen-86602b38b/" target="_blank">LinkedIn</a> |
 <a href="https://github.com/abdulmalik-ade/" target="_blank">GitHub</a>
 </div>
-""".strip(), unsafe_allow_html=True)
+""".strip(),
+    unsafe_allow_html=True,
+)
