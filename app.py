@@ -144,13 +144,20 @@ def load_model():
                 return joblib.load(path), None
             except Exception as exc:
                 return None, f"Found {fname} in {BASE_DIR}, but failed to load it: {exc}"
-    return None, f"Model file not found in {BASE_DIR}. Present files: {[p.name for p in BASE_DIR.iterdir()]}"
+    return None, f"Model file not found in {BASE_DIR}."
 
 
 model, load_err = load_model()
-if load_err:
-    st.error(load_err)
 
+if model is None:
+    st.error(
+        load_err
+        or "Could not load the valuation model. Check that `numpy` and `scikit-learn` "
+        "versions in `requirements.txt` match the environment used to save the model."
+    )
+else:
+    # Everything using `model`, `predicted_value`, `col1`, and `col2` goes inside `else:`
+    ...
 
 
 model = load_model()
