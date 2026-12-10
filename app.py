@@ -17,6 +17,10 @@ st.markdown(
     """
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+[data-testid="stStatusWidget"] {
+    visibility: hidden;
+    height: 0px;
+}
 
 html, body, [class*="css"] {
     font-family: 'Plus Jakarta Sans', sans-serif;
@@ -296,21 +300,31 @@ else:
 """.strip()
         st.markdown(card_html, unsafe_allow_html=True)
 
+    card_slot = st.empty()
+    map_slot = st.empty()
+
+    with col1:
+        st.markdown("### 🏷️ Estimated Value")
+        with card_slot.container():
+            st.markdown(card_html, unsafe_allow_html=True)
+
     with col2:
         st.markdown("### 📍 Neighborhood Map")
-        m = folium.Map(location=[lat, lon], zoom_start=13)
-        folium.CircleMarker(
-            location=[lat, lon],
-            radius=10,
-            color="#064E3B",
-            weight=3,
-            fill=True,
-            fill_color="#D97706",
-            fill_opacity=0.95,
-            popup=f"Estimated Value: ${predicted_value:,.2f} ({lat:.4f}, {lon:.4f})",
-            tooltip=f"Estimated Value: ${predicted_value:,.2f}",
-        ).add_to(m)
-        st_folium(m, width="100%", height=420, returned_objects=[])
+        with map_slot.container():
+            m = folium.Map(location=[lat, lon], zoom_start=13)
+            folium.CircleMarker(
+                location=[lat, lon],
+                radius=10,
+                color="#064E3B",
+                weight=3,
+                fill=True,
+                fill_color="#D97706",
+                fill_opacity=0.95,
+                popup=f"Estimated Value: ${predicted_value:,.2f} ({lat:.4f}, {lon:.4f})",
+                tooltip=f"Estimated Value: ${predicted_value:,.2f}",
+            ).add_to(m)
+            st_folium(m, width="100%", height=420, returned_objects=[])
+
 
 st.markdown(
     """
