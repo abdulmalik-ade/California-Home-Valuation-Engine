@@ -8,14 +8,14 @@ An interactive real estate valuation web application built with **Streamlit**, *
 
 Users and real estate analysts can select a California city preset or enter custom coordinates and property/block inputs in the sidebar, view an interactive neighborhood map, and inspect estimated market value alongside derived valuation metrics.
 
-![California Home Valuation Engine](California%20Home%20page.png)
+![California Home Valuation Engine](OVERVIEW.png)
 
 ### Key Features
 * **Direct Numeric Inputs & City Presets**: Enter exact values via numeric inputs or jump to preset California cities (*Los Angeles*, *San Francisco*, *San Diego*, *San Jose*, *Sacramento*, or *Custom Coordinates*).
 * **Interactive Neighborhood Map**: Displays a Folium map centered on the selected latitude and longitude with a highlighted location marker and value tooltip.
 * **Valuation & Block Metrics**: Shows estimated market value, an ±8% range indicator, median household income context, home age, rooms per household unit, and estimated price per room.
 
-![Neighborhood Map](map.png)
+![Neighborhood Map](FEATURES.png)
 
 ---
 
