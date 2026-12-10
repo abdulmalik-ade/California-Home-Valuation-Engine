@@ -1,6 +1,6 @@
+from pathlib import Path
 import folium
 import joblib
-from pathlib import Path
 import numpy as np
 import pandas as pd
 import streamlit as st
@@ -131,7 +131,6 @@ html, body, [class*="css"] {
     unsafe_allow_html=True,
 )
 
-
 BASE_DIR = Path(__file__).resolve().parent
 
 
@@ -146,21 +145,6 @@ def load_model():
                 return None, f"Found {fname} in {BASE_DIR}, but failed to load it: {exc}"
     return None, f"Model file not found in {BASE_DIR}."
 
-
-model, load_err = load_model()
-
-if model is None:
-    st.error(
-        load_err
-        or "Could not load the valuation model. Check that `numpy` and `scikit-learn` "
-        "versions in `requirements.txt` match the environment used to save the model."
-    )
-else:
-    # Everything using `model`, `predicted_value`, `col1`, and `col2` goes inside `else:`
-    ...
-
-
-model = load_model()
 
 st.markdown(
     """
@@ -263,10 +247,13 @@ with st.sidebar:
         step=10.0,
     )
 
+model, load_err = load_model()
+
 if model is None:
-    st.warning(
-        "Model file (`california_housing_rf_compressed.joblib` or `california_housing_rf.joblib`) "
-        "was not found in the app directory."
+    st.error(
+        load_err
+        or "Could not load the valuation model. Check that `numpy` and `scikit-learn` "
+        "versions in `requirements.txt` match the environment used to save the model."
     )
 else:
     col1, col2 = st.columns([1.35, 1.25])
@@ -310,21 +297,20 @@ else:
         st.markdown(card_html, unsafe_allow_html=True)
 
     with col2:
-     st.markdown("### 📍 Neighborhood Map")
-     m = folium.Map(location=[lat, lon], zoom_start=13)
-     folium.CircleMarker(
-        location=[lat, lon],
-        radius=10,
-        color="#064E3B",
-        weight=3,
-        fill=True,
-        fill_color="#D97706",
-        fill_opacity=0.95,
-        popup=f"Estimated Value: ${predicted_value:,.2f} ({lat:.4f}, {lon:.4f})",
-        tooltip=f"Estimated Value: ${predicted_value:,.2f}",
-     ).add_to(m)
-     st_folium(m, width="100%", height=420, returned_objects=[])
-
+        st.markdown("### 📍 Neighborhood Map")
+        m = folium.Map(location=[lat, lon], zoom_start=13)
+        folium.CircleMarker(
+            location=[lat, lon],
+            radius=10,
+            color="#064E3B",
+            weight=3,
+            fill=True,
+            fill_color="#D97706",
+            fill_opacity=0.95,
+            popup=f"Estimated Value: ${predicted_value:,.2f} ({lat:.4f}, {lon:.4f})",
+            tooltip=f"Estimated Value: ${predicted_value:,.2f}",
+        ).add_to(m)
+        st_folium(m, width="100%", height=420, returned_objects=[])
 
 st.markdown(
     """
