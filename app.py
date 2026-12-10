@@ -1,5 +1,6 @@
 import folium
 import joblib
+from pathlib import Path
 import numpy as np
 import pandas as pd
 import streamlit as st
@@ -131,14 +132,25 @@ html, body, [class*="css"] {
 )
 
 
+BASE_DIR = Path(__file__).resolve().parent
+
+
 @st.cache_resource
 def load_model():
-    for fname in ("california_housing_rf_compressed.joblib", "california_housing_rf.joblib"): 
-        try:
-            return joblib.load(fname)
-        except Exception:
-            continue
-    return None
+    for fname in ("california_housing_rf_compressed.joblib", "california_housing_rf.joblib"):
+        path = BASE_DIR / fname
+        if path.exists():
+            try:
+                return joblib.load(path), None
+            except Exception as exc:
+                return None, f"Found {fname} in {BASE_DIR}, but failed to load it: {exc}"
+    return None, f"Model file not found in {BASE_DIR}. Present files: {[p.name for p in BASE_DIR.iterdir()]}"
+
+
+model, load_err = load_model()
+if load_err:
+    st.error(load_err)
+
 
 
 model = load_model()
