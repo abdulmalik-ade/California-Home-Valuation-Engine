@@ -291,9 +291,9 @@ else:
         st.markdown(card_html, unsafe_allow_html=True)
 
     with col2:
-    st.markdown("### 📍 Neighborhood Map")
-    m = folium.Map(location=[lat, lon], zoom_start=13)
-    folium.CircleMarker(
+     st.markdown("### 📍 Neighborhood Map")
+     m = folium.Map(location=[lat, lon], zoom_start=13)
+     folium.CircleMarker(
         location=[lat, lon],
         radius=10,
         color="#064E3B",
@@ -303,8 +303,8 @@ else:
         fill_opacity=0.95,
         popup=f"Estimated Value: ${predicted_value:,.2f} ({lat:.4f}, {lon:.4f})",
         tooltip=f"Estimated Value: ${predicted_value:,.2f}",
-    ).add_to(m)
-    st_folium(m, width="100%", height=420, returned_objects=[])
+     ).add_to(m)
+     st_folium(m, width="100%", height=420, returned_objects=[])
 
 
 st.markdown(
