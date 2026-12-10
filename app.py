@@ -2,7 +2,6 @@ from pathlib import Path
 import folium
 import joblib
 import numpy as np
-import pandas as pd
 import streamlit as st
 from streamlit_folium import st_folium
 
@@ -17,6 +16,7 @@ st.markdown(
     """
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
 [data-testid="stStatusWidget"] {
     visibility: hidden;
     height: 0px;
@@ -271,9 +271,7 @@ else:
     income_label = "Above Benchmark" if (med_inc * 10) > 38.0 else "Below Benchmark"
     age_label = "Established Area" if house_age > 25 else "Modern Area"
 
-    with col1:
-        st.markdown("### 🏷️ Estimated Value")
-        card_html = f"""
+    card_html = f"""
 <div class="premium-card">
 <div class="valuation-label">Estimated Market Value</div>
 <div class="valuation-price">${predicted_value:,.2f}</div>
@@ -298,33 +296,26 @@ else:
 </div>
 </div>
 """.strip()
-        st.markdown(card_html, unsafe_allow_html=True)
-
-    card_slot = st.empty()
-    map_slot = st.empty()
 
     with col1:
         st.markdown("### 🏷️ Estimated Value")
-        with card_slot.container():
-            st.markdown(card_html, unsafe_allow_html=True)
+        st.markdown(card_html, unsafe_allow_html=True)
 
     with col2:
         st.markdown("### 📍 Neighborhood Map")
-        with map_slot.container():
-            m = folium.Map(location=[lat, lon], zoom_start=13)
-            folium.CircleMarker(
-                location=[lat, lon],
-                radius=10,
-                color="#064E3B",
-                weight=3,
-                fill=True,
-                fill_color="#D97706",
-                fill_opacity=0.95,
-                popup=f"Estimated Value: ${predicted_value:,.2f} ({lat:.4f}, {lon:.4f})",
-                tooltip=f"Estimated Value: ${predicted_value:,.2f}",
-            ).add_to(m)
-            st_folium(m, width="100%", height=420, returned_objects=[])
-
+        m = folium.Map(location=[lat, lon], zoom_start=13)
+        folium.CircleMarker(
+            location=[lat, lon],
+            radius=10,
+            color="#064E3B",
+            weight=3,
+            fill=True,
+            fill_color="#D97706",
+            fill_opacity=0.95,
+            popup=f"Estimated Value: ${predicted_value:,.2f} ({lat:.4f}, {lon:.4f})",
+            tooltip=f"Estimated Value: ${predicted_value:,.2f}",
+        ).add_to(m)
+        st_folium(m, width="100%", height=420, returned_objects=[])
 
 st.markdown(
     """
