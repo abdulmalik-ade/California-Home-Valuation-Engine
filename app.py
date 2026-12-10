@@ -133,7 +133,7 @@ html, body, [class*="css"] {
 
 @st.cache_resource
 def load_model():
-    for fname in ("california_housing_rf_compressed.joblib", "california_housing_rf.joblib"):
+    for fname in ("california_housing_rf_compressed.joblib", "california_housing_rf.joblib"): 
         try:
             return joblib.load(fname)
         except Exception:
